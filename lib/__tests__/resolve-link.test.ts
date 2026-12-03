@@ -4,6 +4,7 @@ import { resolveLink, type ProductLinkInput } from '../resolve-link';
 const US_URL = 'https://www.amazon.com/dp/B000000001';
 const IN_URL = 'https://www.amazon.in/dp/B000000002';
 const BR_URL = 'https://www.amazon.com.br/dp/B000000003';
+const UK_URL = 'https://www.amazon.co.uk/dp/B000000004';
 
 describe('resolveLink', () => {
   it('returns IN link when IN link exists and is in stock', () => {
@@ -45,12 +46,12 @@ describe('resolveLink', () => {
     });
   });
 
-  it('falls back to US when ID has no link and US is in stock', () => {
+  it('falls back to US when SG has no link and US is in stock', () => {
     const links: ProductLinkInput[] = [
       { country_code: 'US', url: US_URL, in_stock: true },
     ];
 
-    expect(resolveLink(links, 'ID')).toEqual({
+    expect(resolveLink(links, 'SG')).toEqual({
       status: 'ok',
       url: US_URL,
       openedCountry: 'US',
@@ -69,16 +70,24 @@ describe('resolveLink', () => {
     });
   });
 
-  it('returns BR link when BR link exists and is in stock', () => {
+  it('returns BR and UK links when present and in stock', () => {
     const links: ProductLinkInput[] = [
       { country_code: 'US', url: US_URL, in_stock: true },
       { country_code: 'BR', url: BR_URL, in_stock: true },
+      { country_code: 'UK', url: UK_URL, in_stock: true },
     ];
 
     expect(resolveLink(links, 'BR')).toEqual({
       status: 'ok',
       url: BR_URL,
       openedCountry: 'BR',
+      isFallback: false,
+    });
+
+    expect(resolveLink(links, 'UK')).toEqual({
+      status: 'ok',
+      url: UK_URL,
+      openedCountry: 'UK',
       isFallback: false,
     });
   });
@@ -107,7 +116,7 @@ describe('resolveLink', () => {
       { country_code: 'IN', url: IN_URL, in_stock: true },
     ];
 
-    expect(resolveLink(links, 'FR')).toEqual({
+    expect(resolveLink(links, 'ID')).toEqual({
       status: 'ok',
       url: US_URL,
       openedCountry: 'US',

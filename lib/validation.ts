@@ -1,17 +1,40 @@
 import { z } from 'zod';
-import type { Country } from './countries';
+import { isCountry, type Country } from './countries';
 
 export const ALLOWED_AMAZON_DOMAINS = [
   'amazon.com',
   'amazon.in',
   'amazon.com.br',
   'amazon.com.mx',
+  'amazon.de',
+  'amazon.co.uk',
+  'amazon.fr',
+  'amazon.ca',
+  'amazon.it',
+  'amazon.com.tr',
+  'amazon.es',
+  'amazon.co.jp',
+  'amazon.com.au',
+  'amazon.nl',
+  'amazon.sa',
+  'amazon.ae',
+  'amazon.sg',
+  'link.amazon',
   'amzn.to',
   'amzn.in',
+  'amzn.eu',
+  'amzn.asia',
   'a.co',
 ] as const;
 
-const SHORT_AMAZON_DOMAINS = new Set<string>(['amzn.to', 'amzn.in', 'a.co']);
+const SHORT_AMAZON_DOMAINS = new Set<string>([
+  'link.amazon',
+  'amzn.to',
+  'amzn.in',
+  'amzn.eu',
+  'amzn.asia',
+  'a.co',
+]);
 
 export const MAX_PRODUCT_NAME_LENGTH = 120;
 export const MAX_PRODUCT_DESCRIPTION_LENGTH = 1000;
@@ -22,13 +45,17 @@ export const ALLOWED_IMAGE_MIME_TYPES = [
   'image/webp',
 ] as const;
 
+export function cleanUrlInput(rawUrl: string): string {
+  return rawUrl.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+}
+
 export function isAllowedAmazonUrl(rawUrl: string): boolean {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return false;
+  const cleaned = cleanUrlInput(rawUrl);
+  if (!cleaned) return false;
 
   let parsed: URL;
   try {
-    parsed = new URL(trimmed);
+    parsed = new URL(cleaned);
   } catch {
     return false;
   }
@@ -41,24 +68,28 @@ export function isAllowedAmazonUrl(rawUrl: string): boolean {
 
   return ALLOWED_AMAZON_DOMAINS.some((domain) => {
     if (SHORT_AMAZON_DOMAINS.has(domain)) {
-      return hostname === domain;
+      return hostname === domain || hostname === `www.${domain}`;
     }
     return hostname === domain || hostname.endsWith(`.${domain}`);
   });
 }
 
 const AMAZON_URL_ERROR =
-  'Must be an https:// URL for Amazon (amazon.com, amazon.in, amazon.com.br, amazon.com.mx, amzn.to, amzn.in, or a.co)';
+  'Must be an https:// Amazon or Amazon program URL (e.g. amazon.com, amazon.in, amazon.co.uk, link.amazon, amzn.to, a.co)';
 
 export const requiredAmazonUrlSchema = z
   .string()
-  .trim()
-  .min(1, 'United States Amazon URL is required')
-  .refine(isAllowedAmazonUrl, { message: AMAZON_URL_ERROR });
+  .transform(cleanUrlInput)
+  .pipe(
+    z
+      .string()
+      .min(1, 'United States Amazon URL is required')
+      .refine(isAllowedAmazonUrl, { message: AMAZON_URL_ERROR })
+  );
 
 export const optionalAmazonUrlSchema = z
   .string()
-  .trim()
+  .transform(cleanUrlInput)
   .refine((val) => val === '' || isAllowedAmazonUrl(val), {
     message: AMAZON_URL_ERROR,
   });
@@ -96,7 +127,19 @@ export const productFormSchema = z.object({
     IN: linkEntryOptionalSchema,
     BR: linkEntryOptionalSchema,
     MX: linkEntryOptionalSchema,
-    ID: linkEntryOptionalSchema,
+    DE: linkEntryOptionalSchema,
+    UK: linkEntryOptionalSchema,
+    FR: linkEntryOptionalSchema,
+    CA: linkEntryOptionalSchema,
+    IT: linkEntryOptionalSchema,
+    TR: linkEntryOptionalSchema,
+    ES: linkEntryOptionalSchema,
+    JP: linkEntryOptionalSchema,
+    AU: linkEntryOptionalSchema,
+    NL: linkEntryOptionalSchema,
+    SA: linkEntryOptionalSchema,
+    AE: linkEntryOptionalSchema,
+    SG: linkEntryOptionalSchema,
   }),
 });
 
@@ -122,15 +165,7 @@ export function extractProductFormErrors(error: z.ZodError): ProductFormErrors {
       errors.description = issue.message;
     } else if (first === 'image_path' && !errors.image_path) {
       errors.image_path = issue.message;
-    } else if (
-      first === 'links' &&
-      (second === 'US' ||
-        second === 'IN' ||
-        second === 'BR' ||
-        second === 'MX' ||
-        second === 'ID') &&
-      !linkErrors[second]
-    ) {
+    } else if (first === 'links' && isCountry(second) && !linkErrors[second]) {
       linkErrors[second] = issue.message;
     } else if (!errors.form) {
       errors.form = issue.message;

@@ -49,9 +49,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <main className="flex-1">
         <section className="max-w-[1120px] mx-auto px-sm md:px-md pt-xl md:pt-hero-top pb-xl md:pb-2xl text-center flex flex-col items-center gap-sm">
-          <span className="inline-flex items-center px-sm py-xs rounded-full bg-pill-surface text-on-pill-surface font-label text-label-sm">
-            AffHub × Amazon
-          </span>
           <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Find it. Buy it on Amazon.
           </h1>

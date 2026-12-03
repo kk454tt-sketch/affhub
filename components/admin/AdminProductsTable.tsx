@@ -237,7 +237,7 @@ export function AdminProductsTable({
                       </td>
 
                       <td className="px-sm py-xs align-middle">
-                        <div className="flex items-center gap-xs">
+                        <div className="flex flex-wrap items-center gap-1 max-w-[340px]">
                           {COUNTRY_LIST.map((info) => {
                             const hasLink = activeCountries.has(info.code);
                             return (

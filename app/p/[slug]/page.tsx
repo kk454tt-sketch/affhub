@@ -94,15 +94,6 @@ function getBuyActionView(
       };
     }
 
-    if (selectedCountry === 'ID') {
-      return {
-        href: resolved.url,
-        flag: '🇺🇸',
-        label: 'Buy on Amazon US',
-        subline: 'Amazon has no Indonesia store, so this opens Amazon US.',
-      };
-    }
-
     return {
       href: resolved.url,
       flag: '🇺🇸',

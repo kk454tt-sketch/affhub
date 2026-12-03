@@ -31,23 +31,29 @@ describe('getCountry', () => {
     await expect(getCountry('MX')).resolves.toBe('BR');
   });
 
-  it('ignores invalid cookie value and falls back to x-vercel-ip-country header', async () => {
-    mockCookiesGet.mockReturnValue({ value: 'FR' });
+  it('ignores unsupported cookie value (e.g. removed ID) and falls back to x-vercel-ip-country header', async () => {
+    mockCookiesGet.mockReturnValue({ value: 'ID' });
     mockHeadersGet.mockReturnValue('IN');
 
     await expect(getCountry()).resolves.toBe('IN');
   });
 
-  it('maps supported x-vercel-ip-country values and defaults unknown or missing to US', async () => {
+  it('maps supported x-vercel-ip-country values including GB->UK and defaults unknown or missing to US', async () => {
     mockCookiesGet.mockReturnValue(undefined);
 
     mockHeadersGet.mockReturnValue('MX');
     await expect(getCountry()).resolves.toBe('MX');
 
-    mockHeadersGet.mockReturnValue('ID');
-    await expect(getCountry()).resolves.toBe('ID');
-
     mockHeadersGet.mockReturnValue('DE');
+    await expect(getCountry()).resolves.toBe('DE');
+
+    mockHeadersGet.mockReturnValue('GB');
+    await expect(getCountry()).resolves.toBe('UK');
+
+    mockHeadersGet.mockReturnValue('SG');
+    await expect(getCountry()).resolves.toBe('SG');
+
+    mockHeadersGet.mockReturnValue('ID');
     await expect(getCountry()).resolves.toBe('US');
 
     mockHeadersGet.mockReturnValue(null);
@@ -60,7 +66,8 @@ describe('getCountry', () => {
     mockHeadersGet.mockReturnValue('US');
 
     await expect(getCountry('IN')).resolves.toBe('IN');
-    await expect(getCountry('FR')).resolves.toBe('US');
+    await expect(getCountry('GB')).resolves.toBe('UK');
+    await expect(getCountry('ZZ')).resolves.toBe('US');
   });
 
   it('ignores ?country=XX override in production', async () => {

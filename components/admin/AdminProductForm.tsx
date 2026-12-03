@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { COUNTRY_LIST, type Country } from '@/lib/countries';
+import { COUNTRIES, COUNTRY_LIST, type Country } from '@/lib/countries';
 import { getProductImageUrl, PRODUCT_IMAGES_BUCKET } from '@/lib/storage';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import type { ProductWithLinks } from '@/lib/types';
@@ -34,28 +34,15 @@ function buildInitialLinks(initialProduct?: ProductWithLinks): CountryLinkState 
     ])
   );
 
-  return {
-    US: {
-      url: byCountry.get('US')?.url ?? '',
-      in_stock: byCountry.get('US')?.in_stock ?? true,
-    },
-    IN: {
-      url: byCountry.get('IN')?.url ?? '',
-      in_stock: byCountry.get('IN')?.in_stock ?? true,
-    },
-    BR: {
-      url: byCountry.get('BR')?.url ?? '',
-      in_stock: byCountry.get('BR')?.in_stock ?? true,
-    },
-    MX: {
-      url: byCountry.get('MX')?.url ?? '',
-      in_stock: byCountry.get('MX')?.in_stock ?? true,
-    },
-    ID: {
-      url: byCountry.get('ID')?.url ?? '',
-      in_stock: byCountry.get('ID')?.in_stock ?? true,
-    },
-  };
+  return Object.fromEntries(
+    COUNTRIES.map((code) => [
+      code,
+      {
+        url: byCountry.get(code)?.url ?? '',
+        in_stock: byCountry.get(code)?.in_stock ?? true,
+      },
+    ])
+  ) as CountryLinkState;
 }
 
 export function AdminProductForm({

@@ -20,7 +20,7 @@ create table public.products (
 create table public.product_links (
   id uuid primary key default gen_random_uuid(),
   product_id uuid not null references public.products(id) on delete cascade,
-  country_code text not null check (country_code in ('US','IN','BR','MX','ID')),
+  country_code text not null check (country_code in ('US','IN','BR','MX','DE','UK','FR','CA','IT','TR','ES','JP','AU','NL','SA','AE','SG')),
   url text not null check (url ~* '^https://'),
   in_stock boolean not null default true,
   unique (product_id, country_code)

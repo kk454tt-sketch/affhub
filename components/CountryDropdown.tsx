@@ -85,7 +85,7 @@ export function CountryDropdown({
             id={listboxId}
             role="listbox"
             aria-labelledby={labelId}
-            className="absolute left-0 right-0 top-full mt-xs bg-surface-card border border-outline rounded-lg py-xs z-30 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+            className="absolute left-0 right-0 top-full mt-xs max-h-80 overflow-y-auto bg-surface-card border border-outline rounded-lg py-xs z-30 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
           >
             {COUNTRY_LIST.map((item) => (
               <li
@@ -131,7 +131,7 @@ export function CountryDropdown({
           id={listboxId}
           role="listbox"
           aria-label="Country"
-          className="absolute right-0 mt-xs w-60 bg-surface-card border border-outline rounded-lg py-xs z-30 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+          className="absolute right-0 mt-xs w-60 max-h-80 overflow-y-auto bg-surface-card border border-outline rounded-lg py-xs z-30 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
         >
           {COUNTRY_LIST.map((item) => (
             <li

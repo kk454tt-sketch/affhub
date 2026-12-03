@@ -11,6 +11,9 @@ export type { Country } from './countries';
 export async function getCountry(queryCountry?: string): Promise<Country> {
   const cookieStore = await cookies();
   const cookieValue = cookieStore.get(COUNTRY_COOKIE_NAME)?.value;
+  if (cookieValue === 'GB') {
+    return 'UK';
+  }
   if (isCountry(cookieValue)) {
     return cookieValue;
   }
